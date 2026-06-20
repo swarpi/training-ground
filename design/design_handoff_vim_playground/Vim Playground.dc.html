@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; height:100%; }
+  ::selection{ background:#f0d9cd; }
+  @keyframes vimblink{ 0%,49%{ opacity:1; } 50%,100%{ opacity:0.15; } }
+  @keyframes tgFade{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:translateY(0);} }
+  @keyframes tgToast{ 0%{ opacity:0; transform:translateY(-10px) scale(0.98);} 12%{ opacity:1; transform:translateY(0) scale(1);} 88%{ opacity:1; transform:translateY(0) scale(1);} 100%{ opacity:0; transform:translateY(-6px) scale(0.99);} }
+  @keyframes tgPop{ 0%{ transform:scale(0.4); opacity:0;} 60%{ transform:scale(1.12);} 100%{ transform:scale(1); opacity:1;} }
+  @keyframes tgShimmer{ 0%{ background-position:-280px 0;} 100%{ background-position:280px 0;} }
+  .tg-scroll::-webkit-scrollbar{ width:10px; height:10px; }
+  .tg-scroll::-webkit-scrollbar-thumb{ background:#dcd4c8; }
+  .tg-ed::-webkit-scrollbar{ width:10px; height:10px; }
+  .tg-ed::-webkit-scrollbar-thumb{ background:#322d26; }
+</style>
+</helmet>
+<div style="height:100vh; width:100%; display:flex; flex-direction:column; background:#f4f0e9; font-family:'Public Sans',system-ui,sans-serif; color:#1f1b16; overflow:hidden;">
+
+  <header style="flex:0 0 54px; display:flex; align-items:center; justify-content:space-between; padding:0 22px; background:#ffffff; border-bottom:1px solid #e7e1d8;">
+    <div style="display:flex; align-items:center; gap:13px;">
+      <div style="width:22px; height:22px; background:#1f1b16; color:#f4f0e9; display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:600;">:</div>
+      <div style="font-weight:600; font-size:15px; letter-spacing:-0.01em;">Training Ground</div>
+      <div style="color:#c7beb1; font-family:'JetBrains Mono',monospace; font-size:13px;">/</div>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:12.5px; color:#6f665a;">vim</div>
+    </div>
+    <div style="display:flex; align-items:center; gap:18px;">
+      <div style="display:flex; align-items:center; gap:9px;">
+        <div style="width:150px; height:4px; background:#eee7dd; position:relative;"><div style="position:absolute; inset:0 auto 0 0; width:{{ overallPctStr }}; background:#b0512f;"></div></div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:#6f665a; min-width:88px;">{{ overallLabel }} solved</div>
+      </div>
+    </div>
+  </header>
+
+  <div style="flex:1; display:flex; min-height:0;">
+
+    <aside style="width:284px; flex:0 0 284px; background:#ffffff; border-right:1px solid #e7e1d8; display:flex; flex-direction:column; min-height:0;">
+      <div style="padding:17px 20px 15px; border-bottom:1px solid #f0ebe2;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.16em; color:#a59b8c; text-transform:uppercase;">Challenge Groups</div>
+      </div>
+      <div class="tg-scroll" style="flex:1; overflow:auto; min-height:0; padding:6px 0 24px;">
+        <sc-for list="{{ groupVMs }}" as="g" hint-placeholder-count="5">
+          <div style="border-bottom:1px solid #f4efe7;">
+            <button onClick="{{ g.onToggle }}" style="{{ g.headerStyle }}">
+              <span style="{{ g.dotStyle }}"></span>
+              <span style="flex:1; text-align:left; font-size:13.5px; font-weight:600;">{{ g.name }}</span>
+              <sc-if value="{{ g.locked }}" hint-placeholder-val="{{ false }}">
+                <span style="display:inline-flex; align-items:center; gap:5px; font-family:'JetBrains Mono',monospace; font-size:9.5px; letter-spacing:0.1em; color:#bcb3a4;">
+                  <svg width="9" height="11" viewBox="0 0 9 11" fill="none"><rect x="0.6" y="4.4" width="7.8" height="6" rx="0.6" fill="#cfc6b8"/><path d="M2.2 4.4V3.1a2.3 2.3 0 0 1 4.6 0v1.3" stroke="#cfc6b8" stroke-width="1.1"/></svg>
+                  LOCKED
+                </span>
+              </sc-if>
+              <sc-if value="{{ g.unlocked }}" hint-placeholder-val="{{ true }}">
+                <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:{{ g.countColor }};">{{ g.countLabel }}</span>
+                <span style="color:#c7beb1; font-size:10px; width:10px; display:inline-block; text-align:center;">{{ g.chev }}</span>
+              </sc-if>
+            </button>
+            <sc-if value="{{ g.showChildren }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:2px 0 8px;">
+                <sc-for list="{{ g.challenges }}" as="c" hint-placeholder-count="6">
+                  <button onClick="{{ c.onClick }}" style="{{ c.rowStyle }}">
+                    <span style="{{ c.dotStyle }}"></span>
+                    <span style="font-family:'JetBrains Mono',monospace; font-size:10px; color:{{ c.numColor }}; width:16px; flex:0 0 16px;">{{ c.num }}</span>
+                    <span style="flex:1; text-align:left; font-size:12.5px; color:{{ c.titleColor }}; font-weight:{{ c.titleWeight }};">{{ c.title }}</span>
+                    <sc-if value="{{ c.done }}" hint-placeholder-val="{{ false }}"><span style="color:#5f8f57; font-size:11px;">✓</span></sc-if>
+                  </button>
+                </sc-for>
+                <sc-if value="{{ g.comingSoon }}" hint-placeholder-val="{{ false }}">
+                  <div style="padding:8px 20px 6px 40px; font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#bcb3a4; font-style:italic;">content in progress</div>
+                </sc-if>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </aside>
+
+    <main style="flex:1; display:flex; flex-direction:column; min-height:0; min-width:0; position:relative;">
+
+      <section style="flex:0 0 auto; background:#ffffff; border-bottom:1px solid #e7e1d8; padding:20px 30px 18px;">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:11px;">
+          <span style="{{ difficultyStyle }}">{{ difficultyLabel }}</span>
+          <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#a59b8c;">{{ activeIdLabel }}</span>
+          <span style="flex:1;"></span>
+          <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#a59b8c;">{{ activeOrderLabel }}</span>
+        </div>
+        <h1 style="margin:0 0 7px; font-size:23px; font-weight:700; letter-spacing:-0.015em; line-height:1.15;">{{ activeTitle }}</h1>
+        <p style="margin:0 0 13px; font-size:14px; color:#6f665a; line-height:1.5; max-width:680px;">{{ activeBrief }}</p>
+        <div style="font-size:13.5px; color:#3b352c; line-height:1.6; max-width:680px;">{{ instructionEl }}</div>
+
+        <div style="display:flex; align-items:center; gap:8px; margin-top:15px; flex-wrap:wrap;">
+          <span style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.1em; color:#a59b8c; text-transform:uppercase; margin-right:2px;">keys</span>
+          <sc-for list="{{ allowedCmds }}" as="k" hint-placeholder-count="3">
+            <kbd style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:#3b352c; background:#f4f0e9; border:1px solid #e0d8cc; border-bottom-width:2px; padding:2px 7px;">{{ k }}</kbd>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ showHint }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top:14px; display:flex; gap:11px; align-items:flex-start; background:#fbf7f1; border:1px solid #ece3d6; border-left:3px solid #b0512f; padding:11px 14px; max-width:680px; animation:tgFade 0.22s ease;">
+            <span style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.1em; color:#b0512f; text-transform:uppercase; padding-top:2px;">hint</span>
+            <span style="font-size:13px; color:#5a5247; line-height:1.5;">{{ activeHint }}</span>
+          </div>
+        </sc-if>
+      </section>
+
+      <section style="flex:0 0 auto; background:#ffffff; border-bottom:1px solid #e7e1d8; padding:11px 30px; display:flex; align-items:center; gap:10px;">
+        <button onClick="{{ onCheck }}" style="display:inline-flex; align-items:center; gap:9px; background:#b0512f; color:#fff; border:none; padding:9px 16px; font-family:'Public Sans',sans-serif; font-size:13px; font-weight:600; cursor:pointer;">
+          Check <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; opacity:0.7;">⌘↵</span>
+        </button>
+        <button onClick="{{ onReset }}" style="display:inline-flex; align-items:center; gap:8px; background:#fff; color:#3b352c; border:1px solid #ddd5c8; padding:9px 14px; font-family:'Public Sans',sans-serif; font-size:13px; font-weight:500; cursor:pointer;">
+          Reset <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#a59b8c;">⌃R</span>
+        </button>
+        <button onClick="{{ onHint }}" style="display:inline-flex; align-items:center; gap:8px; background:#fff; color:#3b352c; border:1px solid #ddd5c8; padding:9px 14px; font-family:'Public Sans',sans-serif; font-size:13px; font-weight:500; cursor:pointer;">
+          {{ hintBtnLabel }} <span style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#a59b8c;">?</span>
+        </button>
+        <span style="flex:1;"></span>
+        <sc-if value="{{ nextVisible }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ onNext }}" style="display:inline-flex; align-items:center; gap:9px; background:#fff; color:#b0512f; border:1.5px solid #b0512f; padding:8px 15px; font-family:'Public Sans',sans-serif; font-size:13px; font-weight:600; cursor:pointer; animation:tgFade 0.25s ease;">
+            Next challenge →
+          </button>
+        </sc-if>
+      </section>
+
+      <section style="flex:1; min-height:0; display:flex; flex-direction:column; background:#1a1814; position:relative;">
+        <div tabindex="0" onKeyDown="{{ onKey }}" onFocus="{{ onFocus }}" onBlur="{{ onBlur }}" style="{{ editorWrapStyle }}">
+          <div class="tg-ed" style="flex:1; overflow:auto; padding:16px 0; min-height:0;">
+            <sc-for list="{{ editorLines }}" as="ln" hint-placeholder-count="5">
+              <div style="display:flex; align-items:stretch; min-height:23px; line-height:23px; font-family:'JetBrains Mono',monospace; font-size:14px; background:{{ ln.rowBg }};">
+                <span style="width:54px; flex:0 0 54px; text-align:right; padding-right:16px; color:{{ ln.numColor }}; user-select:none;">{{ ln.num }}</span>
+                <span style="flex:1; white-space:pre; color:#e8e1d5; padding-right:16px;">{{ ln.content }}</span>
+              </div>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{ failShow }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:0 0 auto; background:#241a15; border-top:1px solid #4a2c1f; border-left:3px solid #c2502b; padding:10px 18px; display:flex; gap:11px; align-items:flex-start; animation:tgFade 0.2s ease;">
+              <span style="font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.1em; color:#e0764f; text-transform:uppercase; padding-top:2px; flex:0 0 auto;">not yet</span>
+              <span style="font-family:'JetBrains Mono',monospace; font-size:12.5px; color:#d8c9bb; line-height:1.5;">{{ failMsg }}</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ aiShow }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:0 0 auto; background:#15120e; border-top:1px solid #2c2720; padding:12px 18px; display:flex; gap:12px; align-items:flex-start; animation:tgFade 0.24s ease;">
+              <span style="display:inline-flex; align-items:center; gap:6px; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.08em; color:#d2693f; text-transform:uppercase; flex:0 0 auto; padding-top:1px;">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 0.5l1.3 3.2L10.5 5 7.3 6.3 6 9.5 4.7 6.3 1.5 5l3.2-1.3L6 0.5z" fill="#d2693f"/></svg>
+                AI Coach
+              </span>
+              <div style="flex:1; min-width:0;">
+                <sc-if value="{{ aiLoading }}" hint-placeholder-val="{{ true }}">
+                  <div style="height:13px; width:62%; background:linear-gradient(90deg,#2a241d 0%,#3a332a 50%,#2a241d 100%); background-size:280px 100%; animation:tgShimmer 1.1s linear infinite;"></div>
+                </sc-if>
+                <sc-if value="{{ aiDone }}" hint-placeholder-val="{{ false }}">
+                  <span style="font-family:'JetBrains Mono',monospace; font-size:12.5px; color:#c9bcab; line-height:1.55;">{{ aiTextEl }}</span>
+                </sc-if>
+              </div>
+            </div>
+          </sc-if>
+
+          <div style="flex:0 0 28px; background:#100e0b; border-top:1px solid #2c2720; display:flex; align-items:center; padding:0 14px; gap:16px; font-family:'JetBrains Mono',monospace; font-size:11.5px;">
+            <span style="{{ modeStyle }}">{{ modeLabel }}</span>
+            <span style="color:#5b554c;">{{ statusFile }}</span>
+            <span style="flex:1; text-align:center; color:#7a7263; letter-spacing:0.05em;">{{ pendingLabel }}</span>
+            <span style="color:#7a7263;">utf-8</span>
+            <span style="color:#9a9082;">{{ statusPos }}</span>
+            <span style="color:#5b554c; min-width:34px; text-align:right;">{{ statusPct }}</span>
+          </div>
+        </div>
+
+        <sc-if value="{{ showFocusHint }}" hint-placeholder-val="{{ true }}">
+          <div style="position:absolute; right:18px; bottom:42px; background:#221f1a; border:1px solid #322d26; padding:7px 12px; font-family:'JetBrains Mono',monospace; font-size:11px; color:#8b8275; pointer-events:none; animation:tgFade 0.3s ease;">click the editor, then use vim keys →</div>
+        </sc-if>
+      </section>
+
+      <sc-if value="{{ toastShow }}" hint-placeholder-val="{{ false }}">
+        <div style="position:absolute; top:18px; left:50%; transform:translateX(-50%); z-index:30; display:flex; align-items:center; gap:11px; background:#ffffff; border:1px solid #cfe0c9; border-left:3px solid #5f8f57; box-shadow:0 8px 28px rgba(31,27,22,0.16); padding:12px 18px; animation:tgToast 2.8s ease forwards;">
+          <span style="width:24px; height:24px; background:#5f8f57; color:#fff; display:flex; align-items:center; justify-content:center; border-radius:50%; font-size:13px; animation:tgPop 0.4s ease;">✓</span>
+          <div>
+            <div style="font-size:14px; font-weight:700; color:#2f5a2b;">Correct!</div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11px; color:#6f665a; margin-top:1px;">{{ toastSub }}</div>
+          </div>
+        </div>
+      </sc-if>
+
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const GROUPS = [
+  { id:'basic-navigation', name:'Basic Navigation', total:6, level:'basic' },
+  { id:'basic-editing', name:'Basic Editing', total:6, level:'basic' },
+  { id:'intermediate', name:'Intermediate', total:6, level:'intermediate' },
+  { id:'advanced', name:'Advanced', total:5, level:'advanced' },
+  { id:'exam', name:'Exam', total:3, level:'exam' },
+];
+
+const NAV = [
+  { id:'basic-nav-01', order:1, title:'Move Down',
+    brief:'The cursor starts at the top. Get it onto the last line of the buffer.',
+    instruction:'Use `j` to move down one line. Try a count prefix like `4j` to move four lines at once.',
+    buffer:'the quick brown fox\njumps over the lazy dog\nand then the cat runs\nacross the open yard\nto the very end here',
+    cursor:{line:0,ch:0}, expected:{buffer:null,cursor:{line:4,ch:0}},
+    keys:['j','k','4j'], hint:'Press j four times — or 4j to jump straight down.',
+    ai:'Solved. Tip: `4j` reaches the last line in two keystrokes — a count beats repeating `j`.' },
+  { id:'basic-nav-02', order:2, title:'Top & Bottom',
+    brief:'`gg` jumps to the first line, `G` to the last. Land on the final line of this file.',
+    instruction:'Press `G` to jump to the bottom of the buffer. `gg` would take you back to the top.',
+    buffer:'function init() {\n  const x = 1;\n  const y = 2;\n  return x + y;\n}\n// helper below\nconst z = 3;\nexport default z;',
+    cursor:{line:2,ch:0}, expected:{buffer:null,cursor:{line:7,ch:0}},
+    keys:['gg','G','{n}G'], hint:'A single capital G drops you on the last line instantly.',
+    ai:'`G` jumps to the last line in one keystroke — no counting, no holding `j`.' },
+  { id:'basic-nav-03', order:3, title:'Line Extremes',
+    brief:'Move the cursor to the very end of line 3.',
+    instruction:'`0` jumps to the start of the line, `$` to the end. Use `$` on line 3.',
+    buffer:'first line of text\nsecond line here too\nthe end is far away now\nfinal trailing line',
+    cursor:{line:2,ch:0}, expected:{buffer:null,cursor:{line:2,ch:22}},
+    keys:['0','$','^'], hint:'$ lands on the last character of the current line.',
+    ai:'`$` is the canonical end-of-line motion — far faster than holding `l`.' },
+  { id:'basic-nav-04', order:4, title:'Word Hops',
+    brief:'Jump forward word by word and land on the word "target".',
+    instruction:'`w` moves to the next word start, `b` back, `e` to the word end. Hop to `target`.',
+    buffer:'alpha beta gamma target delta omega\nsecond line is just context here',
+    cursor:{line:0,ch:0}, expected:{buffer:null,cursor:{line:0,ch:17}},
+    keys:['w','b','e'], hint:'From the start, three w presses (or 3w) land on "target".',
+    ai:'`w` skips word-by-word. `3w` would have jumped straight onto "target".' },
+  { id:'basic-nav-05', order:5, title:'Find Char',
+    brief:'Use an in-line find to land directly on the "x" in "fox".',
+    instruction:'`f{char}` jumps to the next occurrence on the line. Type `fx` to land on the x.',
+    buffer:'the quick brown fox jumps high\nover a sleeping dog nearby',
+    cursor:{line:0,ch:0}, expected:{buffer:null,cursor:{line:0,ch:18}},
+    keys:['f{c}','t{c}',';'], hint:'Press f then x — the cursor snaps to the next x.',
+    ai:'`f` is the fastest in-line jump. `fx` put you on the character in one move.' },
+  { id:'basic-nav-06', order:6, title:'Chain Motions',
+    brief:'Combine motions: get to the last line, then to the end of that line.',
+    instruction:'Chain `G` then `$` — jump to the bottom, then to the end of the line.',
+    buffer:'chapter one begins\nthe story unfolds\nmidway we pause\nnear the climax now\nthe final line ends here',
+    cursor:{line:0,ch:0}, expected:{buffer:null,cursor:{line:4,ch:23}},
+    keys:['G','$','gg'], hint:'G drops to the last line; then $ moves to its end.',
+    ai:'Chaining `G$` reaches the end of the file in two keystrokes — the essence of Vim speed.' },
+];
+const CH_BY_GROUP = { 'basic-navigation': NAV };
+const NAV_MAP = {}; NAV.forEach(c => { NAV_MAP[c.id] = c; });
+
+const LEVEL = {
+  basic:        { label:'BASIC',        c:'#3c7a44', bg:'#eaf2e6' },
+  intermediate: { label:'INTERMEDIATE', c:'#b0512f', bg:'#f6e7df' },
+  advanced:     { label:'ADVANCED',     c:'#8a3f22', bg:'#f3e0d6' },
+  exam:         { label:'EXAM',         c:'#7a2d1a', bg:'#f0d9cd' },
+};
+
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    const saved = this.loadProgress();
+    const completed = Array.isArray(saved.completedChallenges) ? saved.completedChallenges : [];
+    const activeId = NAV_MAP[saved.currentChallenge] ? saved.currentChallenge : 'basic-nav-01';
+    const ch = NAV_MAP[activeId];
+    this.timers = [];
+    this.state = {
+      completed,
+      expandedGroup: 'basic-navigation',
+      activeId,
+      buffer: ch.buffer,
+      cursor: { ...ch.cursor },
+      desiredCh: ch.cursor.ch,
+      mode: 'NORMAL',
+      pending: '',
+      count: '',
+      showHint: false,
+      editorFocused: false,
+      failMsg: null,
+      toast: null,
+      aiState: 'idle',
+      aiText: '',
+      keystrokes: 0,
+    };
+  }
+  componentWillUnmount(){ this.timers.forEach(t => clearTimeout(t)); }
+
+  loadProgress(){ try { return JSON.parse(localStorage.getItem('vim-playground-progress')) || {}; } catch(e){ return {}; } }
+  saveProgress(completed, activeId){
+    try {
+      localStorage.setItem('vim-playground-progress', JSON.stringify({
+        completedChallenges: completed,
+        currentGroup: 'basic-navigation',
+        currentChallenge: activeId,
+        bestTimes: (this.loadProgress().bestTimes) || {},
+      }));
+    } catch(e){}
+  }
+
+  groupUnlocked(idx){
+    if (idx === 0) return true;
+    const prev = GROUPS[idx-1];
+    const chs = CH_BY_GROUP[prev.id] || [];
+    if (!chs.length) return false;
+    return chs.every(c => this.state.completed.includes(c.id));
+  }
+  doneInGroup(gid){
+    const chs = CH_BY_GROUP[gid] || [];
+    return chs.filter(c => this.state.completed.includes(c.id)).length;
+  }
+
+  selectChallenge(id){
+    const ch = NAV_MAP[id]; if (!ch) return;
+    this.timers.forEach(t => clearTimeout(t)); this.timers = [];
+    this.setState({
+      activeId:id, buffer:ch.buffer, cursor:{...ch.cursor}, desiredCh:ch.cursor.ch,
+      mode:'NORMAL', pending:'', count:'', showHint:false, failMsg:null, toast:null,
+      aiState: this.state.completed.includes(id) ? 'done' : 'idle',
+      aiText: this.state.completed.includes(id) ? ch.ai : '',
+      keystrokes:0,
+    });
+    this.saveProgress(this.state.completed, id);
+  }
+  resetChallenge(){
+    const ch = NAV_MAP[this.state.activeId];
+    this.setState({ buffer:ch.buffer, cursor:{...ch.cursor}, desiredCh:ch.cursor.ch, mode:'NORMAL', pending:'', count:'', failMsg:null, keystrokes:0 });
+  }
+  nextChallenge(){
+    const ch = NAV_MAP[this.state.activeId];
+    const nxt = NAV.find(c => c.order === ch.order + 1);
+    if (nxt) this.selectChallenge(nxt.id);
+  }
+
+  lines(){ return this.state.buffer.split('\n'); }
+  firstNonBlank(s){ const m = s.search(/\S/); return m === -1 ? 0 : m; }
+  isWord(c){ return c != null && /[A-Za-z0-9_]/.test(c); }
+
+  motionWord(lines, line, ch){
+    let t = lines[line], i = ch;
+    if (i < t.length && this.isWord(t[i])) { while (i < t.length && this.isWord(t[i])) i++; }
+    else if (i < t.length && t[i] !== ' ') { while (i < t.length && !this.isWord(t[i]) && t[i] !== ' ') i++; }
+    while (i < t.length && t[i] === ' ') i++;
+    if (i >= t.length) { if (line < lines.length-1) return { line:line+1, ch:this.firstNonBlank(lines[line+1]) }; return { line, ch:Math.max(0,t.length-1) }; }
+    return { line, ch:i };
+  }
+  motionBack(lines, line, ch){
+    let t = lines[line], i = ch - 1;
+    while (i >= 0 && t[i] === ' ') i--;
+    if (i < 0) { if (line > 0) { const pt = lines[line-1]; return { line:line-1, ch:Math.max(0,pt.length-1) }; } return { line, ch:0 }; }
+    if (this.isWord(t[i])) { while (i > 0 && this.isWord(t[i-1])) i--; }
+    else { while (i > 0 && !this.isWord(t[i-1]) && t[i-1] !== ' ') i--; }
+    return { line, ch:i };
+  }
+  motionEnd(lines, line, ch){
+    let t = lines[line], i = ch + 1;
+    while (i < t.length && t[i] === ' ') i++;
+    if (i >= t.length) { if (line < lines.length-1) return this.motionEnd(lines, line+1, -1); return { line, ch:Math.max(0,t.length-1) }; }
+    if (this.isWord(t[i])) { while (i < t.length-1 && this.isWord(t[i+1])) i++; }
+    else { while (i < t.length-1 && !this.isWord(t[i+1]) && t[i+1] !== ' ') i++; }
+    return { line, ch:i };
+  }
+
+  onKey = (e) => {
+    const k = e.key;
+    if (this.state.mode === 'INSERT') return this.insertKey(e);
+    // normal mode
+    const lines = this.lines();
+    let { line, ch } = this.state.cursor;
+    let desired = this.state.desiredCh;
+    let pending = this.state.pending;
+    let count = this.state.count;
+    const handled = () => { e.preventDefault(); e.stopPropagation(); };
+
+    // pending f{char}
+    if (pending === 'f') {
+      handled();
+      if (k.length === 1) { const idx = lines[line].indexOf(k, ch+1); if (idx !== -1) { ch = idx; desired = ch; } }
+      this.setState({ cursor:{line,ch}, desiredCh:desired, pending:'', count:'', keystrokes:this.state.keystrokes+1 });
+      return;
+    }
+    if (pending === 't') {
+      handled();
+      if (k.length === 1) { const idx = lines[line].indexOf(k, ch+1); if (idx > 0) { ch = idx-1; desired = ch; } }
+      this.setState({ cursor:{line,ch}, desiredCh:desired, pending:'', count:'', keystrokes:this.state.keystrokes+1 });
+      return;
+    }
+    if (pending === 'g') {
+      handled();
+      if (k === 'g') { line = 0; ch = 0; desired = 0; }
+      this.setState({ cursor:{line,ch}, desiredCh:desired, pending:'', count:'', keystrokes:this.state.keystrokes+1 });
+      return;
+    }
+    if (pending === 'd') {
+      handled();
+      if (k === 'd') { lines.splice(line,1); if (!lines.length) lines.push(''); if (line >= lines.length) line = lines.length-1; ch = this.firstNonBlank(lines[line]);
+        this.setState({ buffer:lines.join('\n'), cursor:{line,ch}, desiredCh:ch, pending:'', count:'', keystrokes:this.state.keystrokes+1 }); return; }
+      this.setState({ pending:'' }); return;
+    }
+
+    if (/[1-9]/.test(k) || (k === '0' && count !== '')) { handled(); this.setState({ count: count + k }); return; }
+    const n = count ? parseInt(count,10) : 1;
+    const setCur = (nl, nc, nd) => { this.setState({ cursor:{line:nl,ch:nc}, desiredCh: nd != null ? nd : nc, pending:'', count:'', keystrokes:this.state.keystrokes+1 }); };
+
+    switch (k) {
+      case 'j': case 'ArrowDown': { handled(); line = Math.min(lines.length-1, line + n); ch = Math.min(desired, Math.max(0, lines[line].length-1)); setCur(line, ch, desired); return; }
+      case 'k': case 'ArrowUp': { handled(); line = Math.max(0, line - n); ch = Math.min(desired, Math.max(0, lines[line].length-1)); setCur(line, ch, desired); return; }
+      case 'h': case 'ArrowLeft': { handled(); ch = Math.max(0, ch - n); setCur(line, ch); return; }
+      case 'l': case 'ArrowRight': { handled(); ch = Math.min(Math.max(0, lines[line].length-1), ch + n); setCur(line, ch); return; }
+      case '0': { handled(); setCur(line, 0); return; }
+      case '^': { handled(); setCur(line, this.firstNonBlank(lines[line])); return; }
+      case '$': { handled(); ch = Math.max(0, lines[line].length-1); setCur(line, ch); return; }
+      case 'G': { handled(); line = count ? Math.min(lines.length-1, n-1) : lines.length-1; ch = this.firstNonBlank(lines[line]); setCur(line, ch); return; }
+      case 'w': case 'W': { handled(); for (let r=0;r<n;r++){ const m=this.motionWord(lines,line,ch); line=m.line; ch=m.ch; } setCur(line, ch); return; }
+      case 'b': case 'B': { handled(); for (let r=0;r<n;r++){ const m=this.motionBack(lines,line,ch); line=m.line; ch=m.ch; } setCur(line, ch); return; }
+      case 'e': { handled(); for (let r=0;r<n;r++){ const m=this.motionEnd(lines,line,ch); line=m.line; ch=m.ch; } setCur(line, ch); return; }
+      case 'g': { handled(); this.setState({ pending:'g' }); return; }
+      case 'f': { handled(); this.setState({ pending:'f' }); return; }
+      case 't': { handled(); this.setState({ pending:'t' }); return; }
+      case 'd': { handled(); this.setState({ pending:'d' }); return; }
+      case 'x': { handled(); const t=lines[line]; if (t.length){ lines[line]=t.slice(0,ch)+t.slice(ch+1); ch=Math.min(ch,Math.max(0,lines[line].length-1)); this.setState({ buffer:lines.join('\n'), cursor:{line,ch}, desiredCh:ch, count:'', keystrokes:this.state.keystrokes+1 }); } return; }
+      case 'i': { handled(); this.setState({ mode:'INSERT', pending:'', count:'' }); return; }
+      case 'a': { handled(); ch = Math.min(lines[line].length, ch+1); this.setState({ mode:'INSERT', cursor:{line,ch}, count:'' }); return; }
+      case 'A': { handled(); ch = lines[line].length; this.setState({ mode:'INSERT', cursor:{line,ch}, count:'' }); return; }
+      case 'I': { handled(); ch = this.firstNonBlank(lines[line]); this.setState({ mode:'INSERT', cursor:{line,ch}, count:'' }); return; }
+      case 'o': { handled(); lines.splice(line+1,0,''); this.setState({ buffer:lines.join('\n'), mode:'INSERT', cursor:{line:line+1,ch:0}, count:'' }); return; }
+      case 'O': { handled(); lines.splice(line,0,''); this.setState({ buffer:lines.join('\n'), mode:'INSERT', cursor:{line,ch:0}, count:'' }); return; }
+      case 'Escape': { handled(); this.setState({ pending:'', count:'' }); return; }
+      default: return;
+    }
+  };
+
+  insertKey = (e) => {
+    const k = e.key;
+    const lines = this.lines();
+    let { line, ch } = this.state.cursor;
+    e.preventDefault(); e.stopPropagation();
+    if (k === 'Escape') { ch = Math.max(0, ch-1); this.setState({ mode:'NORMAL', cursor:{line,ch}, desiredCh:ch }); return; }
+    if (k === 'Backspace') {
+      if (ch > 0) { const t=lines[line]; lines[line]=t.slice(0,ch-1)+t.slice(ch); ch--; }
+      else if (line > 0) { const prev=lines[line-1]; ch=prev.length; lines[line-1]=prev+lines[line]; lines.splice(line,1); line--; }
+      this.setState({ buffer:lines.join('\n'), cursor:{line,ch}, desiredCh:ch }); return;
+    }
+    if (k === 'Enter') { const t=lines[line]; const a=t.slice(0,ch), b=t.slice(ch); lines[line]=a; lines.splice(line+1,0,b); this.setState({ buffer:lines.join('\n'), cursor:{line:line+1,ch:0}, desiredCh:0 }); return; }
+    if (k.length === 1) { const t=lines[line]; lines[line]=t.slice(0,ch)+k+t.slice(ch); ch++; this.setState({ buffer:lines.join('\n'), cursor:{line,ch}, desiredCh:ch }); return; }
+  };
+
+  norm(s){ return (s || '').replace(/\r\n/g,'\n').split('\n').map(l => l.replace(/[ \t]+$/,'')).join('\n').replace(/\n+$/,''); }
+  verify(ch){
+    const exp = ch.expected;
+    const bufOK = exp.buffer === null || this.norm(this.state.buffer) === this.norm(exp.buffer);
+    const cur = this.state.cursor;
+    const curOK = exp.cursor === null || (cur.line === exp.cursor.line && cur.ch === exp.cursor.ch);
+    if (bufOK && curOK) return { pass:true };
+    let msg;
+    if (!curOK && exp.cursor) {
+      msg = `Cursor is at line ${cur.line+1}, col ${cur.ch+1} — expected line ${exp.cursor.line+1}, col ${exp.cursor.ch+1}.`;
+    } else {
+      const a = this.norm(this.state.buffer).split('\n');
+      const b = this.norm(exp.buffer).split('\n');
+      let di = 0; while (di < b.length && a[di] === b[di]) di++;
+      msg = `Line ${di+1} should be \u201c${(b[di]||'')}\u201d, got \u201c${(a[di]||'')}\u201d.`;
+    }
+    return { pass:false, msg };
+  }
+  onCheck = () => {
+    const ch = NAV_MAP[this.state.activeId];
+    const res = this.verify(ch);
+    if (res.pass) {
+      const completed = this.state.completed.includes(ch.id) ? this.state.completed : [...this.state.completed, ch.id];
+      this.toastId = (this.toastId || 0) + 1;
+      const tid = this.toastId;
+      this.setState({ completed, failMsg:null, toast:'pass', aiState:'loading', aiText:'' });
+      this.saveProgress(completed, ch.id);
+      const t1 = setTimeout(() => this.setState({ aiState:'done', aiText:ch.ai }), 1100);
+      const t2 = setTimeout(() => { if (this.toastId === tid) this.setState({ toast:null }); }, 2800);
+      this.timers.push(t1, t2);
+    } else {
+      this.setState({ failMsg: res.msg });
+    }
+  };
+
+  inlineEl(str){
+    const codeStyle = { fontFamily:"'JetBrains Mono',monospace", fontSize:'0.92em', color:'#b0512f', background:'#f6efe6', border:'1px solid #ece1d3', padding:'1px 5px', margin:'0 1px' };
+    const parts = String(str).split('`');
+    return React.createElement('span', null, parts.map((p,i) => i % 2 ? React.createElement('code', { key:i, style:codeStyle }, p) : React.createElement(React.Fragment, { key:i }, p)));
+  }
+
+  renderVals(){
+    const s = this.state;
+    const ch = NAV_MAP[s.activeId];
+    const lines = s.buffer.split('\n');
+    const lv = LEVEL[ch.difficulty || 'basic'] || LEVEL.basic;
+
+    // sidebar group view models
+    const groupVMs = GROUPS.map((g, idx) => {
+      const unlocked = this.groupUnlocked(idx);
+      const done = this.doneInGroup(g.id);
+      const hasContent = (CH_BY_GROUP[g.id] || []).length > 0;
+      const expanded = s.expandedGroup === g.id && unlocked;
+      const allDone = hasContent && done === g.total;
+      const dotColor = !unlocked ? '#cfc6b8' : (allDone ? '#5f8f57' : (done > 0 ? '#b0512f' : '#cfc6b8'));
+      const headerStyle = {
+        width:'100%', display:'flex', alignItems:'center', gap:'11px',
+        padding:'13px 20px', border:'none', background: expanded ? '#fbf8f3' : 'transparent',
+        cursor: unlocked ? 'pointer' : 'default', opacity: unlocked ? 1 : 0.55,
+        color:'#1f1b16', fontFamily:"'Public Sans',sans-serif",
+      };
+      const challenges = (CH_BY_GROUP[g.id] || []).map(c => {
+        const cdone = s.completed.includes(c.id);
+        const active = c.id === s.activeId;
+        return {
+          id:c.id, num:String(c.order).padStart(2,'0'), title:c.title, done:cdone,
+          onClick: () => this.selectChallenge(c.id),
+          rowStyle: { width:'100%', display:'flex', alignItems:'center', gap:'10px', padding:'8px 20px 8px 20px',
+            border:'none', borderLeft: active ? '3px solid #b0512f' : '3px solid transparent',
+            background: active ? '#f6ede7' : 'transparent', cursor:'pointer', fontFamily:"'Public Sans',sans-serif" },
+          dotStyle: { width:'7px', height:'7px', flex:'0 0 7px', borderRadius:'50%',
+            background: cdone ? '#5f8f57' : (active ? '#b0512f' : 'transparent'),
+            border: cdone ? 'none' : (active ? 'none' : '1.5px solid #cabfae') },
+          numColor: active ? '#b0512f' : '#bcb3a4',
+          titleColor: active ? '#1f1b16' : (cdone ? '#6f665a' : '#3b352c'),
+          titleWeight: active ? 600 : 500,
+        };
+      });
+      return {
+        id:g.id, name:g.name, locked: !unlocked, unlocked,
+        countLabel: `${done}/${g.total}`, countColor: allDone ? '#5f8f57' : '#6f665a',
+        chev: expanded ? '▾' : '▸', headerStyle,
+        dotStyle: { width:'8px', height:'8px', flex:'0 0 8px', borderRadius:'50%', background: dotColor },
+        showChildren: expanded, challenges, comingSoon: expanded && !hasContent,
+        onToggle: () => { if (unlocked) this.setState({ expandedGroup: s.expandedGroup === g.id ? '' : g.id }); },
+      };
+    });
+
+    // editor lines
+    const insert = s.mode === 'INSERT';
+    const cursorStyle = insert
+      ? { borderLeft:'2px solid #d2693f', marginLeft:'-1px', color:'#e8e1d5' }
+      : { background:'#d2693f', color:'#1a1814', borderRadius:'1px',
+          animation: s.editorFocused ? 'vimblink 1.05s steps(1) infinite' : 'none',
+          opacity: s.editorFocused ? 1 : 0.55 };
+    const editorLines = lines.map((text, i) => {
+      const active = i === s.cursor.line;
+      const c = Math.min(s.cursor.ch, text.length);
+      let content;
+      if (active) {
+        content = React.createElement('span', null,
+          React.createElement('span', { key:'p' }, text.slice(0,c)),
+          React.createElement('span', { key:'c', style:cursorStyle }, text[c] || ' '),
+          React.createElement('span', { key:'o' }, text.slice(c+1)));
+      } else {
+        content = text.length ? text : ' ';
+      }
+      return {
+        num: String(i+1), numColor: active ? '#9a9082' : '#4f493f',
+        rowBg: active ? '#211d18' : 'transparent', content,
+      };
+    });
+
+    const pct = lines.length <= 1 ? 'All' : (s.cursor.line === 0 ? 'Top' : (s.cursor.line === lines.length-1 ? 'Bot' : Math.round(s.cursor.line/(lines.length-1)*100) + '%'));
+    const modeStyle = insert
+      ? { color:'#1a1814', background:'#d2693f', fontWeight:600, padding:'2px 7px' }
+      : { color:'#9a9082', fontWeight:600, padding:'2px 0' };
+    const pendingBits = (s.count || '') + (s.pending || '');
+
+    return {
+      overallLabel: `${s.completed.length}/26`,
+      overallPctStr: Math.round(s.completed.length/26*100) + '%',
+      groupVMs,
+
+      difficultyLabel: lv.label,
+      difficultyStyle: { fontFamily:"'JetBrains Mono',monospace", fontSize:'10px', letterSpacing:'0.1em', fontWeight:600, color:lv.c, background:lv.bg, padding:'3px 8px' },
+      activeIdLabel: ch.id,
+      activeOrderLabel: `${String(ch.order).padStart(2,'0')} / 06 · navigation`,
+      activeTitle: ch.title,
+      activeBrief: ch.brief,
+      instructionEl: this.inlineEl(ch.instruction),
+      allowedCmds: ch.keys,
+      showHint: s.showHint, activeHint: ch.hint,
+      hintBtnLabel: s.showHint ? 'Hide Hint' : 'Show Hint',
+      onHint: () => this.setState({ showHint: !s.showHint }),
+      onCheck: this.onCheck, onReset: () => this.resetChallenge(), onNext: () => this.nextChallenge(),
+      nextVisible: s.completed.includes(s.activeId) && !!NAV.find(c => c.order === ch.order + 1),
+
+      editorLines, cursorStyle,
+      editorWrapStyle: { flex:1, display:'flex', flexDirection:'column', minHeight:0, outline:'none',
+        boxShadow: s.editorFocused ? 'inset 0 0 0 2px rgba(210,105,63,0.55)' : 'inset 0 0 0 1px transparent' },
+      onKey: this.onKey,
+      onFocus: () => this.setState({ editorFocused:true }),
+      onBlur: () => this.setState({ editorFocused:false }),
+      showFocusHint: !s.editorFocused && s.aiState === 'idle' && !s.failMsg,
+
+      modeLabel: insert ? '-- INSERT --' : '-- NORMAL --',
+      modeStyle,
+      statusFile: `${ch.id}.txt`,
+      pendingLabel: pendingBits,
+      statusPos: `Ln ${s.cursor.line+1}, Col ${s.cursor.ch+1}`,
+      statusPct: pct,
+
+      failShow: !!s.failMsg, failMsg: s.failMsg || '',
+      aiShow: s.aiState !== 'idle', aiLoading: s.aiState === 'loading', aiDone: s.aiState === 'done',
+      aiTextEl: this.inlineEl(s.aiText),
+      toastShow: s.toast === 'pass', toastSub: `${s.keystrokes} keystrokes · ${ch.id}`,
+    };
+  }
+}
+</script>
+</body>
+</html>

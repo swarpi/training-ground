@@ -1,0 +1,113 @@
+:root {
+  /* Light surfaces */
+  --bg-app: #f4f0e9;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #fdfcfa;
+  --bg-canvas: #e9e4dc;
+  --bg-tint: #fbf8f3;
+  --bg-tint-2: #f6ede7;
+
+  /* Ink (text on light) */
+  --ink: #1f1b16;
+  --ink-2: #3b352c;
+  --ink-3: #6f665a;
+  --ink-4: #8a8071;
+  --ink-muted: #a59b8c;
+  --ink-faint: #bcb3a4;
+
+  /* Hairlines */
+  --hair: #e7e1d8;
+  --hair-2: #f0ebe2;
+  --hair-strong: #ddd5c8;
+
+  /* Accent (terracotta) */
+  --accent: #b0512f;
+  --accent-dark: #8a3f22;
+  --accent-deep: #7a2d1a;
+  --accent-on-dark: #d2693f;
+  --accent-tint: #f6e7df;
+  --accent-tint-2: #f6efe6;
+
+  /* Status */
+  --done: #5f8f57;
+  --done-bg: #eaf2e6;
+  --done-text: #2f5a2b;
+
+  /* Dark terminal (editor) */
+  --ed-bg: #1a1814;
+  --ed-row-active: #211d18;
+  --ed-panel: #221f1a;
+  --ed-statusbar: #100e0b;
+  --ed-ai: #15120e;
+  --ed-hair: #322d26;
+  --ed-text: #e8e1d5;
+  --ed-dim: #8b8275;
+  --ed-gutter: #4f493f;
+  --ed-gutter-on: #9a9082;
+
+  /* Fail strip */
+  --fail-bg: #241a15;
+  --fail-border: #c2502b;
+  --fail-label: #e0764f;
+  --fail-text: #d8c9bb;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: 'Public Sans', system-ui, sans-serif;
+  background: var(--bg-app);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  height: 100%;
+}
+
+::selection {
+  background-color: #f0d9cd;
+}
+
+.tg-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+.tg-scroll::-webkit-scrollbar-thumb { background: #dcd4c8; }
+.tg-scroll::-webkit-scrollbar-track { background: transparent; }
+
+@keyframes vimblink {
+  0% { opacity: 1; }
+  50%, 100% { opacity: 0.15; }
+}
+
+@keyframes tgFade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tgToast {
+  0% { opacity: 0; transform: translateY(-8px); }
+  12% { opacity: 1; transform: translateY(0); }
+  88% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+
+@keyframes tgPop {
+  0% { transform: scale(0.4); }
+  75% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes tgShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}

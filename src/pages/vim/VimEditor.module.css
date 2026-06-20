@@ -1,0 +1,44 @@
+.editorWrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+  background: var(--ed-bg);
+}
+
+.editorContainer {
+  flex: 1;
+  min-height: 0;
+  outline: none;
+}
+
+.editorContainer:focus-within {
+  box-shadow: inset 0 0 0 2px rgba(210, 105, 63, 0.55);
+}
+
+.editorContainer :global(.cm-scroller)::-webkit-scrollbar {
+  width: 10px;
+}
+
+.editorContainer :global(.cm-scroller)::-webkit-scrollbar-thumb {
+  background: #322d26;
+}
+
+.editorContainer :global(.cm-scroller)::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.focusHint {
+  position: absolute;
+  right: 18px;
+  bottom: 42px;
+  background: var(--ed-panel);
+  border: 1px solid var(--ed-hair);
+  padding: 7px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ed-dim);
+  pointer-events: none;
+  animation: tgFade 0.3s ease;
+}

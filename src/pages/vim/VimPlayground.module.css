@@ -1,0 +1,144 @@
+.shell {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg-app);
+  font-family: 'Public Sans', system-ui, sans-serif;
+  color: var(--ink);
+}
+
+.topBar {
+  flex: 0 0 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 22px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--hair);
+}
+
+.topBarLeft {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.wordmark {
+  width: 22px;
+  height: 22px;
+  background: var(--ink);
+  color: var(--bg-app);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.topBarTitle {
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+
+.topBarDivider {
+  color: #c7beb1;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+
+.topBarModule {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.topBarRight {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.progressGroup {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.progressTrack {
+  width: 150px;
+  height: 4px;
+  background: #eee7dd;
+  position: relative;
+}
+
+.progressFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent);
+}
+
+.progressLabel {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  min-width: 88px;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.mainColumn {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--ed-bg);
+  min-height: 0;
+  min-width: 0;
+}
+
+.mobileMessage {
+  display: none;
+  height: 100vh;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px;
+  background: var(--bg-surface);
+  font-family: 'Public Sans', system-ui, sans-serif;
+  color: var(--ink-3);
+}
+
+.mobileInner {
+  max-width: 320px;
+}
+
+.mobileTitle {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 12px;
+}
+
+.mobileText {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .shell {
+    display: none;
+  }
+
+  .mobileMessage {
+    display: flex;
+  }
+}

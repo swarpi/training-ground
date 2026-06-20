@@ -1,0 +1,48 @@
+.bar {
+  flex: 0 0 28px;
+  background: var(--ed-statusbar);
+  border-top: 1px solid var(--ed-hair);
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+}
+
+.modeNormal {
+  color: var(--ed-dim);
+  font-weight: 600;
+}
+
+.modeInsert {
+  background: var(--accent-on-dark);
+  color: var(--ed-bg);
+  padding: 2px 7px;
+  font-weight: 600;
+}
+
+.filename {
+  color: #5b554c;
+}
+
+.pending {
+  flex: 1;
+  text-align: center;
+  color: #7a7263;
+  letter-spacing: 0.05em;
+}
+
+.encoding {
+  color: #7a7263;
+}
+
+.position {
+  color: #9a9082;
+}
+
+.filePos {
+  color: #5b554c;
+  min-width: 34px;
+  text-align: right;
+}

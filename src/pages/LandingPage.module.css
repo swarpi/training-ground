@@ -1,0 +1,184 @@
+.page {
+  background: var(--bg-canvas);
+  min-height: 100vh;
+  font-family: 'Public Sans', system-ui, sans-serif;
+  color: var(--ink);
+  padding: 52px 48px 90px;
+}
+
+.inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: 30px;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.wordmark {
+  width: 24px;
+  height: 24px;
+  background: var(--ink);
+  color: var(--bg-app);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.01em;
+}
+
+.tagline {
+  margin-top: 7px;
+  font-size: 13.5px;
+  color: var(--ink-4);
+  margin-left: 35px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.card {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  min-height: 208px;
+}
+
+.cardVim {
+  composes: card;
+  background: var(--ed-bg);
+  color: var(--ed-text);
+  border: 1px solid var(--ed-bg);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cardLocked {
+  composes: card;
+  background: #f6f2ec;
+  color: var(--ink-muted);
+  border: 1px solid var(--hair);
+}
+
+.iconTile {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.iconTileVim {
+  composes: iconTile;
+  background: var(--accent);
+  color: #fff;
+}
+
+.iconTileLocked {
+  composes: iconTile;
+  background: #e3dccf;
+  color: #9a9082;
+}
+
+.iconTileSquares {
+  width: 40px;
+  height: 40px;
+  background: #e3dccf;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+.square {
+  width: 7px;
+  height: 7px;
+  background: #b5ab9b;
+}
+
+.cardTitle {
+  font-size: 17px;
+  font-weight: 700;
+  margin-top: 18px;
+}
+
+.cardTitleLocked {
+  composes: cardTitle;
+  color: var(--ink-4);
+}
+
+.cardDesc {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+  margin-top: 7px;
+  flex: 1;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.progressTrack {
+  flex: 1;
+  height: 4px;
+  background: #332d26;
+  position: relative;
+}
+
+.progressFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--accent-on-dark);
+}
+
+.progressLabel {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.comingSoon {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #b5ab9b;
+  text-transform: uppercase;
+  margin-top: 14px;
+}
+
+@media (max-width: 768px) {
+  .page {
+    padding: 32px 20px 60px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tagline {
+    margin-left: 0;
+  }
+}
