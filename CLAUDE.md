@@ -88,6 +88,10 @@ When work can be parallelized, spin up sub-agents for independent tasks concurre
 
 **Default to Haiku** unless the task requires multi-step reasoning or cross-file understanding.
 
+## Dev Workflow Notes
+
+- `npm run dev` starts both the Vite app and the nvim sidecar (`server/`, port 3457) via concurrently. The playground auto-falls back to the CodeMirror editor when the sidecar is down (ADR-0003).
+
 ## Key Files and Directories
 
 - `architecture/decisions/` — Architecture Decision Records (ADRs)

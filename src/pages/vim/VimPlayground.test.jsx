@@ -8,7 +8,7 @@ vi.mock('./verify', () => ({
   verify: vi.fn(() => ({ pass: false, message: 'not matched' })),
 }))
 
-vi.mock('./VimEditor', async () => {
+vi.mock('./VimEditorHost', async () => {
   const React = await import('react')
   return {
     default: React.forwardRef(function MockVimEditor(_props, ref) {
@@ -111,7 +111,7 @@ describe('VimPlayground — exam timer', () => {
     expect(screen.queryByText("Time's up! Reset and try again.")).toBeNull()
   })
 
-  it('stops timer on successful Check', () => {
+  it('stops timer on successful Check', async () => {
     verify.mockReturnValue({ pass: true })
     renderAtExam()
 
@@ -119,7 +119,8 @@ describe('VimPlayground — exam timer', () => {
     expect(screen.getByText('01:55')).toBeTruthy()
 
     const checkBtn = screen.getByText(/Check/)
-    act(() => checkBtn.click())
+    // handleCheck awaits the editor state; flush its microtasks before advancing timers
+    await act(async () => checkBtn.click())
 
     act(() => vi.advanceTimersByTime(10_000))
     expect(screen.getByText('01:55')).toBeTruthy()

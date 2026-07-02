@@ -30,6 +30,11 @@ _Completed tickets. Move here when done, newest first._
 
 | Ticket | Feature | Completed |
 |--------|---------|-----------|
+| [014-docs-and-polish](vim-playground/014-docs-and-polish.md) | vim-playground | 2026-07-02 |
+| [013-playground-integration-and-fallback](vim-playground/013-playground-integration-and-fallback.md) | vim-playground | 2026-07-02 |
+| [012-real-vim-editor-component](vim-playground/012-real-vim-editor-component.md) | vim-playground | 2026-07-02 |
+| [011-rpc-verification-adapter](vim-playground/011-rpc-verification-adapter.md) | vim-playground | 2026-07-02 |
+| [010-nvim-sidecar-bridge](vim-playground/010-nvim-sidecar-bridge.md) | vim-playground | 2026-07-02 |
 | [009-exam-mode-and-polish](vim-playground/009-exam-mode-and-polish.md) | vim-playground | 2026-07-02 |
 | [008-result-overlays](vim-playground/008-result-overlays.md) | vim-playground | 2026-06-20 |
 | [007-verification-and-wiring](vim-playground/007-verification-and-wiring.md) | vim-playground | 2026-06-14 |

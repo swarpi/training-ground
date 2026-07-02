@@ -1,6 +1,6 @@
 # ADR-0002: Learning Hub — Vim Playground
 
-**Status:** Accepted  
+**Status:** Accepted — Amended by ADR-0003 (editor choice and "no backend" scope)  
 **Date:** 2026-06-13  
 **Author:** Trung
 

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pseudo-terminals (PTY) &amp; node-pty — Explainer deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff; --ink:#16130f; --body:#403a33; --muted:#7b7268; --faint:#a79d90;
+    --line:#ece7df; --line2:#dcd5ca; --rule:#1d1a16;
+    --accent:#b0512f; --accent-tint:#fbf3ef; --green:#3d7a50; --draw:#1f1c18; --bound:#c2b8a8;
+    --code-bg:#1a1814; --code-ink:#e7e1d6; --code-faint:#857c6e;
+    --c-key:#e6a06a; --c-str:#a9c08a; --c-com:#7c7363; --c-fn:#e0855f;
+    --sans:'Public Sans',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace; --hand:'Kalam',cursive;
+    --pad-x:120px; --pad-top:104px; --pad-bottom:96px;
+    --type-title:104px; --type-h2:64px; --type-lead:46px; --type-body:36px; --type-small:27px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0c0b0a;font-family:var(--sans)}
+  deck-stage:not(:defined){visibility:hidden}
+  section{background:var(--bg)}
+  .slide{position:absolute;inset:0;padding:var(--pad-top) var(--pad-x) var(--pad-bottom);
+    display:flex;flex-direction:column;color:var(--body);-webkit-font-smoothing:antialiased}
+  /* running chrome */
+  .foot{position:absolute;left:var(--pad-x);right:var(--pad-x);bottom:50px;display:flex;
+    justify-content:space-between;align-items:center;font-family:var(--mono);font-size:24px;
+    color:var(--faint);letter-spacing:.04em;border-top:1px solid var(--line);padding-top:22px}
+  .foot .pg b{color:var(--ink);font-weight:500}
+  /* section index */
+  .ix{display:flex;align-items:baseline;gap:20px;margin-bottom:34px}
+  .ix .n{font-family:var(--mono);font-size:30px;color:var(--accent);font-weight:500}
+  .ix .t{font-family:var(--mono);font-size:24px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+  h2{font-size:var(--type-h2);font-weight:600;color:var(--ink);letter-spacing:-.02em;line-height:1.08;max-width:24ch}
+  p{font-size:var(--type-body);line-height:1.55;max-width:34ch}
+  .big{font-size:46px;line-height:1.45;max-width:30ch;color:var(--ink);font-weight:400;margin-top:10px}
+  .big b{font-weight:600}
+  strong{color:var(--ink);font-weight:600}
+  em{font-style:italic;color:var(--accent)}
+  code{font-family:var(--mono);font-size:.92em;background:var(--accent-tint);color:#9a4226;padding:2px 9px;border-radius:4px}
+  .spacer{flex:1}
+  /* title slide */
+  .title{justify-content:center}
+  .kicker{display:flex;align-items:center;gap:22px;font-family:var(--mono);font-size:24px;
+    letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:42px;max-width:760px}
+  .kicker .ln{flex:1;height:1px;background:var(--line2)}
+  h1{font-size:var(--type-title);font-weight:700;letter-spacing:-.03em;color:var(--ink);line-height:1.0}
+  .lead{font-size:var(--type-lead);line-height:1.42;color:var(--ink);max-width:30ch;margin-top:46px;letter-spacing:-.01em}
+  .lead b{font-weight:600}
+  .meta{display:flex;flex-wrap:wrap;align-items:center;gap:20px;margin-top:54px;
+    font-family:var(--mono);font-size:25px;color:var(--muted)}
+  .meta .sep{width:1px;height:20px;background:var(--line2)}
+  .meta .ok{color:var(--green);display:inline-flex;align-items:center;gap:11px}
+  .meta .ok::before{content:'';width:11px;height:11px;border-radius:50%;background:var(--green)}
+  /* code */
+  .codes{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:8px}
+  .term{background:var(--code-bg);border-radius:12px;overflow:hidden;box-shadow:0 30px 60px -40px rgba(40,30,20,.5)}
+  .term .h{display:flex;justify-content:space-between;padding:20px 28px;border-bottom:1px solid #2a2620;
+    font-family:var(--mono);font-size:24px;color:var(--code-faint)}
+  .term .h .fn{color:#cfc7b8}
+  .term pre{padding:30px 30px;font-family:var(--mono);font-size:25px;line-height:1.85;color:var(--code-ink);overflow:hidden}
+  .k{color:var(--c-key)}.s{color:var(--c-str)}.c{color:var(--c-com)}.f{color:var(--c-fn)}
+  /* list */
+  ol.gx{list-style:none;counter-reset:g;margin-top:8px;max-width:42ch}
+  ol.gx li{position:relative;padding:21px 0 21px 58px;border-top:1px solid var(--line);font-size:32px;color:var(--ink)}
+  ol.gx li:first-child{border-top:none}
+  ol.gx li::before{counter-increment:g;content:counter(g,decimal-leading-zero);position:absolute;left:0;top:23px;
+    font-family:var(--mono);font-size:24px;color:var(--accent)}
+  /* table */
+  table{width:100%;border-collapse:collapse;font-size:31px;margin-top:14px}
+  th,td{text-align:left;padding:26px 26px 26px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  thead th{border-bottom:2px solid var(--rule);font-family:var(--mono);font-size:24px;text-transform:uppercase;
+    letter-spacing:.06em;color:var(--muted);font-weight:500;padding-bottom:20px}
+  tbody td:first-child,thead th:first-child{color:var(--ink);font-weight:500;font-family:var(--mono);font-size:26px}
+  .yes{color:var(--green);font-weight:600}
+  /* quote */
+  .quotewrap{justify-content:center;align-items:flex-start}
+  .pull{font-size:78px;line-height:1.22;color:var(--ink);font-weight:600;letter-spacing:-.025em;max-width:20ch}
+  .pull span{color:var(--accent)}
+  .qsrc{font-family:var(--mono);font-size:24px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:40px}
+  /* diagram slide */
+  .diawrap{justify-content:center;align-items:center}
+  .dia{width:1500px;max-width:100%}
+  .dlabel{fill:var(--ink);font-family:var(--hand);font-size:34px}
+  .dnum{fill:var(--draw);font-family:var(--hand);font-size:30px;font-weight:700}
+  .dcap{font-family:var(--mono);font-size:24px;color:var(--faint);letter-spacing:.04em;margin-top:46px;text-align:center}
+  /* closing links */
+  .links{margin-top:10px;max-width:40ch}
+  .links a{display:flex;justify-content:space-between;align-items:center;gap:30px;padding:30px 0;
+    border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:38px;font-weight:500}
+  .links a:first-child{border-top:none}
+  .links a .src{font-family:var(--mono);font-size:24px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em;font-weight:400}
+  .links a .arr{font-family:var(--mono);color:var(--accent)}
+  /* two-column cells (requirements / scale) */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 80px;margin-top:14px;max-width:1560px}
+  .grid2 .cell{position:relative;padding:30px 0 30px 62px;border-top:1px solid var(--line)}
+  .grid2 .cell .gn{position:absolute;left:0;top:32px;font-family:var(--mono);font-size:24px;color:var(--accent)}
+  .grid2 .cell h3{font-size:35px;color:var(--ink);font-weight:600;letter-spacing:-.01em;margin-bottom:9px}
+  .grid2 .cell p{font-size:29px;line-height:1.45;color:var(--body);max-width:28ch}
+  /* wrap-up two-column */
+  .wrap2{display:grid;grid-template-columns:1.05fr .95fr;gap:96px;align-items:start;margin-top:16px}
+  .wrap2 .lead2{font-size:38px;line-height:1.5;color:var(--ink);max-width:24ch}
+  .decide{display:flex;flex-direction:column}
+  .decide .row{padding:26px 0;border-top:1px solid var(--line)}
+  .decide .row:first-child{border-top:none}
+  .decide .k{font-family:var(--mono);font-size:24px;letter-spacing:.04em;color:var(--accent);margin-bottom:8px}
+  .decide .v{font-size:31px;line-height:1.4;color:var(--ink);max-width:24ch}
+  @media (prefers-reduced-motion:no-preference){
+    [data-deck-active] .ix,[data-deck-active] h1,[data-deck-active] h2,[data-deck-active] .lead,
+    [data-deck-active] .big,[data-deck-active] .meta,[data-deck-active] .codes,[data-deck-active] ol.gx,
+    [data-deck-active] table,[data-deck-active] .pull,[data-deck-active] .dia,[data-deck-active] .links,
+    [data-deck-active] .grid2,[data-deck-active] .wrap2{
+      animation:rise .5s cubic-bezier(.2,.7,.3,1) both}
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<deck-stage width="1920" height="1080">
+
+  <!-- 1 · Title -->
+  <section data-label="Title">
+    <div class="slide title">
+      <div class="kicker"><span>Learner</span><span class="ln"></span><span>Technology explainer</span></div>
+      <h1>Pseudo-terminals &amp; node-pty</h1>
+      <div class="lead">The kernel abstraction that convinces a program it's talking to a real terminal &mdash; full-screen redraws, resize signals, and job control included. <b>node-pty</b> gives Node a JS handle on one.</div>
+      <div class="meta">
+        <span class="ok">Verified</span><span class="sep"></span>
+        <span>Intermediate</span><span class="sep"></span>
+        <span>~7 min read</span><span class="sep"></span>
+        <span>Used in · vim-playground sidecar</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · Scope -->
+  <section data-label="Scope">
+    <div class="slide">
+      <div class="ix"><span class="n">01</span><span class="t">Establish the scope</span></div>
+      <h2>What a full-screen terminal app needs</h2>
+      <div class="grid2">
+        <div class="cell"><span class="gn">01</span><h3>TUI rendering</h3><p><code>isatty()</code> must return true before nvim will draw the alternate-screen buffer instead of falling back to plain output.</p></div>
+        <div class="cell"><span class="gn">02</span><h3>Resize awareness</h3><p><code>TIOCSWINSZ</code> on the master fd delivers <code>SIGWINCH</code> so nvim knows to repaint at the new size.</p></div>
+        <div class="cell"><span class="gn">03</span><h3>Line discipline</h3><p>The kernel's tty driver turns Ctrl-C / Ctrl-Z into <code>SIGINT</code> / <code>SIGTSTP</code> &mdash; a pipe just moves bytes.</p></div>
+        <div class="cell"><span class="gn">04</span><h3>Job control</h3><p>A session leader attached to the slave gets fg/bg and <code>^Z</code> for free; a piped child has none of it.</p></div>
+      </div>
+      <div class="foot"><span>Learner · Pseudo-terminals &amp; node-pty</span><span class="pg"><b>02</b> / 09</span></div>
+    </div>
+  </section>
+
+  <!-- 3 · Options -->
+  <section data-label="Options">
+    <div class="slide">
+      <div class="ix"><span class="n">02</span><span class="t">The options</span></div>
+      <h2>Three ways to attach a child to a terminal</h2>
+      <table>
+        <thead><tr><th>Technique</th><th>How it works</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr><td>Plain pipes</td><td><code>child_process.spawn</code> with <code>stdio: 'pipe'</code></td><td>No tty at all &mdash; nvim can't draw a TUI</td></tr>
+          <tr><td>Hand-rolled PTY</td><td>Call <code>openpty()</code> / <code>forkpty()</code> directly, wire fds yourself</td><td>Correct, but native glue per platform</td></tr>
+          <tr><td>node-pty</td><td>Native addon forks a helper that calls openpty/forkpty and execs the child</td><td><span class="yes">Fits the brief</span></td></tr>
+        </tbody>
+      </table>
+      <div class="foot"><span>Learner · Pseudo-terminals &amp; node-pty</span><span class="pg"><b>03</b> / 09</span></div>
+    </div>
+  </section>
+
+  <!-- 4 · How it works -->
+  <section data-label="How it works">
+    <div class="slide">
+      <div class="ix"><span class="n">03</span><span class="t">Implementation</span></div>
+      <div class="codes">
+        <div class="term">
+          <div class="h"><span class="fn">session.js:107</span><span>pty.spawn</span></div>
+<pre>ptyProc = <span class="f">pty.spawn</span>(<span class="s">'nvim'</span>, [
+  <span class="s">'-u'</span>, INIT_LUA_PATH, <span class="s">'-n'</span>,
+  <span class="s">'--listen'</span>, sock,
+], {
+  name: <span class="s">'xterm-256color'</span>,
+  cols: <span class="f">80</span>, rows: <span class="f">24</span>,
+})</pre>
+        </div>
+        <div class="term">
+          <div class="h"><span class="fn">session.js:56 · 96</span><span>resize · kill</span></div>
+<pre><span class="c">// browser resize → session.js</span>
+ptyProc.<span class="f">resize</span>(cols, rows)
+<span class="c">// kernel: TIOCSWINSZ → SIGWINCH</span>
+
+proc.<span class="f">kill</span>()          <span class="c">// SIGTERM</span>
+setTimeout(() =>
+  proc.<span class="f">kill</span>(<span class="s">'SIGKILL'</span>), <span class="f">2000</span>
+).unref()</pre>
+        </div>
+      </div>
+      <div class="foot"><span>Learner · Pseudo-terminals &amp; node-pty</span><span class="pg"><b>04</b> / 09</span></div>
+    </div>
+  </section>
+
+  <!-- 5 · Lifecycle diagram -->
+  <section data-label="Lifecycle">
+    <div class="slide diawrap">
+      <svg class="dia" viewBox="0 0 1600 460" font-family="'Kalam',cursive">
+        <defs>
+          <filter id="rgh" x="-3%" y="-3%" width="106%" height="106%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="2" seed="5" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+          <marker id="lh" markerWidth="20" markerHeight="18" refX="10" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
+            <path d="M1,1 L13,5.5 L1,10" fill="none" stroke="#1f1c18" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+          <marker id="lha" markerWidth="20" markerHeight="18" refX="10" refY="5.5" orient="auto" markerUnits="userSpaceOnUse">
+            <path d="M1,1 L13,5.5 L1,10" fill="none" stroke="#b0512f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </marker>
+        </defs>
+        <g filter="url(#rgh)" fill="none" stroke="#1f1c18" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+          <rect x="40" y="150" width="280" height="120" rx="16" fill="#fff"/>
+          <rect x="460" y="150" width="300" height="120" rx="16" fill="#fff"/>
+          <rect x="900" y="150" width="260" height="120" rx="16" fill="#fff"/>
+          <rect x="1290" y="150" width="270" height="120" rx="16" fill="#fff"/>
+          <line x1="320" y1="210" x2="456" y2="210" marker-end="url(#lh)"/>
+          <line x1="760" y1="210" x2="896" y2="210" marker-end="url(#lh)"/>
+          <line x1="1160" y1="210" x2="1286" y2="210" marker-end="url(#lh)"/>
+          <path d="M1425,270 L1425,380 L610,380 L610,270" stroke="#b0512f" stroke-dasharray="9 7" marker-end="url(#lha)"/>
+        </g>
+        <g text-anchor="middle">
+          <text class="dlabel" x="180" y="300">browser (xterm.js)</text>
+          <text class="dlabel" x="610" y="300">session.js (pty master)</text>
+          <text class="dlabel" x="1030" y="300">kernel pty driver</text>
+          <text class="dlabel" x="1425" y="300">nvim (pty slave · TUI)</text>
+          <text class="dnum" x="388" y="192">WS binary = PTY bytes</text>
+          <text class="dnum" x="828" y="192">master fd r/w + resize()</text>
+          <text class="dnum" x="1223" y="192">slave fd = controlling tty</text>
+          <text class="dnum" x="1017" y="415" fill="#b0512f">RPC socket (--listen) · msgpack getState / reset</text>
+        </g>
+      </svg>
+      <div class="dcap">04 · LIFECYCLE — one nvim process, two channels: the PTY streams bytes for rendering; the unix socket carries structured RPC for the verifier</div>
+    </div>
+  </section>
+
+  <!-- 6 · Compared -->
+  <section data-label="Compared">
+    <div class="slide">
+      <div class="ix"><span class="n">05</span><span class="t">Comparison</span></div>
+      <table>
+        <thead><tr><th></th><th>Plain pipe</th><th>PTY</th></tr></thead>
+        <tbody>
+          <tr><td>isatty()</td><td>false</td><td><span class="yes">true</span></td></tr>
+          <tr><td>Resize signal</td><td>none</td><td>SIGWINCH via TIOCSWINSZ</td></tr>
+          <tr><td>Ctrl-C / Ctrl-Z</td><td>raw bytes only</td><td>SIGINT / SIGTSTP via line discipline</td></tr>
+          <tr><td>Used for</td><td>one-shot CLI wrapping</td><td>terminal emulators, ssh, tmux, node-pty</td></tr>
+        </tbody>
+      </table>
+      <div class="foot"><span>Learner · Pseudo-terminals &amp; node-pty</span><span class="pg"><b>06</b> / 09</span></div>
+    </div>
+  </section>
+
+  <!-- 7 · Gotchas -->
+  <section data-label="At scale">
+    <div class="slide">
+      <div class="ix"><span class="n">06</span><span class="t">Gotchas we hit</span></div>
+      <div class="grid2">
+        <div class="cell"><span class="gn">01</span><h3>spawn-helper loses its +x bit</h3><p>npm strips the execute bit from node-pty's prebuilt <code>spawn-helper</code> on macOS; <code>posix_spawnp</code> fails before nvim ever starts. A <code>postinstall</code> chmod fixes it on every install.</p></div>
+        <div class="cell"><span class="gn">02</span><h3>PTY bytes aren't state</h3><p>nvim's PTY output is escape codes meant for rendering, not data to parse. <code>--listen &lt;sock&gt;</code> opens a second RPC channel so the verifier reads real buffer/cursor state.</p></div>
+      </div>
+      <div class="foot"><span>Learner · Pseudo-terminals &amp; node-pty</span><span class="pg"><b>07</b> / 09</span></div>
+    </div>
+  </section>
+
+  <!-- 8 · Soundbite -->
+  <section data-label="Wrap up">
+    <div class="slide">
+      <div class="ix"><span class="n">—</span><span class="t">Wrap up</span></div>
+      <h2>When to reach for a PTY</h2>
+      <div class="wrap2">
+        <div class="lead2">Reach for a PTY whenever a child process needs to believe it's attached to a real terminal. node-pty is the practical way to get one from Node without hand-rolling <code>forkpty()</code>.</div>
+        <div class="decide">
+          <div class="row"><div class="k">Use a PTY</div><div class="v">Wrapping a TUI app (vim, tmux, a REPL) — this playground's nvim sidecar.</div></div>
+          <div class="row"><div class="k">Use plain pipes</div><div class="v">The child just reads stdin / writes stdout — no redraw, resize, or signals.</div></div>
+          <div class="row"><div class="k">Add a side channel</div><div class="v">Need structured state from a TUI — don't screen-scrape, expose an RPC API.</div></div>
+        </div>
+      </div>
+      <div class="foot"><span>Learner · Pseudo-terminals &amp; node-pty</span><span class="pg"><b>08</b> / 09</span></div>
+    </div>
+  </section>
+
+  <!-- 9 · Further reading -->
+  <section data-label="Further reading">
+    <div class="slide">
+      <div class="ix"><span class="n">—</span><span class="t">Further reading</span></div>
+      <div class="links">
+        <a href="../architecture/decisions/0003-real-neovim-sidecar.md"><span>ADR-0003 · Real Neovim Sidecar</span><span class="src">decision</span></a>
+        <a href="../tickets/vim-playground/010-nvim-sidecar-bridge.md"><span>Ticket 010 · Neovim Sidecar Bridge</span><span class="src">ticket</span></a>
+        <a href="./neovim-msgpack-rpc-deck.html"><span>Learner · Neovim msgpack-RPC</span><span class="src">deck</span></a>
+        <a href="https://github.com/microsoft/node-pty"><span>node-pty · GitHub</span><span class="arr">↗</span></a>
+      </div>
+      <div class="foot"><span>Learner · Pseudo-terminals &amp; node-pty</span><span class="pg"><b>09</b> / 09</span></div>
+    </div>
+  </section>
+
+</deck-stage>
+<script src="deck-stage.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+.placeholder {
+  flex: 1;
+  min-height: 0;
+  background: var(--ed-bg);
+}

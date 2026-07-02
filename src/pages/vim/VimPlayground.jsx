@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import ChallengeSidebar from './ChallengeSidebar'
 import InstructionPanel from './InstructionPanel'
-import VimEditor from './VimEditor'
+import VimEditorHost from './VimEditorHost'
 import ResultOverlay from './ResultOverlay'
 import ControlBar from './ControlBar'
 import useProgress from './useProgress'
@@ -11,6 +11,9 @@ import { GROUPS, CHALLENGES_BY_GROUP } from './challenges'
 import styles from './VimPlayground.module.css'
 
 const TOTAL_CHALLENGES = GROUPS.reduce((sum, g) => sum + g.total, 0)
+
+// Matches whichever editor is mounted: CodeMirror (emulated) or xterm (real nvim)
+const EDITOR_SELECTOR = '.cm-editor, .xterm'
 
 function resolveChallenge(groupId, challengeId) {
   const gId = groupId || 'basic-navigation'
@@ -111,13 +114,15 @@ export default function VimPlayground() {
     setFailMessage(null)
   }, [])
 
-  const handleCheck = useCallback(() => {
+  const handleCheck = useCallback(async () => {
     if (!challenge || !editorRef.current) return
-    const editorState = {
-      buffer: editorRef.current.getBuffer(),
-      cursor: editorRef.current.getCursor(),
-    }
-    const result = verify(challenge, editorState)
+    // Real-nvim handle methods are async (RPC round trip); the CodeMirror
+    // handle returns plain values, which await passes through unchanged.
+    const [buffer, cursor] = await Promise.all([
+      editorRef.current.getBuffer(),
+      editorRef.current.getCursor(),
+    ])
+    const result = verify(challenge, { buffer, cursor })
     if (result.pass) {
       if (challenge.allowedTime && timeRemainingRef.current != null) {
         stopTimer()
@@ -193,7 +198,7 @@ export default function VimPlayground() {
         return
       }
       if (e.key === 'r' && e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
-        const editorEl = document.querySelector('.cm-editor')
+        const editorEl = document.querySelector(EDITOR_SELECTOR)
         if (editorEl && editorEl.contains(document.activeElement)) return
         e.preventDefault()
         editorRef.current?.resetToChallenge(challenge)
@@ -203,12 +208,15 @@ export default function VimPlayground() {
         return
       }
       if (e.key === '?') {
-        const editorEl = document.querySelector('.cm-editor')
+        const editorEl = document.querySelector(EDITOR_SELECTOR)
         if (editorEl && editorEl.contains(document.activeElement)) return
         e.preventDefault()
         setShowHint(h => !h)
         return
       }
+      // Keystrokes inside the real-nvim terminal never reach this listener
+      // (xterm stops propagation); RealVimEditor reports them via onKeystroke.
+      // Keep this selector CodeMirror-only so terminal keys aren't counted twice.
       const editorEl = document.querySelector('.cm-editor')
       if (editorEl && editorEl.contains(document.activeElement)) {
         if (e.key.length === 1 || ['Escape', 'Backspace', 'Enter'].includes(e.key)) {
@@ -305,11 +313,12 @@ export default function VimPlayground() {
               showHint={showHint}
               timeRemaining={timeRemaining}
             />
-            <VimEditor
+            <VimEditorHost
               ref={editorRef}
               challenge={challenge}
               hideHint={!!failMessage || aiState !== 'idle'}
               onActivity={handleEditorActivity}
+              onKeystroke={() => setKeystrokeCount(c => c + 1)}
             />
             <ResultOverlay
               failMessage={failMessage}
