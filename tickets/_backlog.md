@@ -15,7 +15,6 @@ _Tickets ready to be picked up in the next cycle._
 
 | Ticket | Feature | Priority | Estimate |
 |--------|---------|----------|----------|
-| [009-exam-mode-and-polish](vim-playground/009-exam-mode-and-polish.md) | vim-playground | P1 | M |
 
 ## Backlog
 
@@ -31,6 +30,7 @@ _Completed tickets. Move here when done, newest first._
 
 | Ticket | Feature | Completed |
 |--------|---------|-----------|
+| [009-exam-mode-and-polish](vim-playground/009-exam-mode-and-polish.md) | vim-playground | 2026-07-02 |
 | [008-result-overlays](vim-playground/008-result-overlays.md) | vim-playground | 2026-06-20 |
 | [007-verification-and-wiring](vim-playground/007-verification-and-wiring.md) | vim-playground | 2026-06-14 |
 | [006-vim-editor-and-status-bar](vim-playground/006-vim-editor-and-status-bar.md) | vim-playground | 2026-06-14 |

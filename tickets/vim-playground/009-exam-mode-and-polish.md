@@ -1,7 +1,7 @@
 # Ticket: Exam mode and final polish
 
 **Feature:** vim-playground  
-**Status:** Todo  
+**Status:** Done  
 **Priority:** P1  
 **Estimate:** M  
 **Related:** ADR-0002
@@ -16,23 +16,23 @@ Build exam-specific timer functionality, best-time tracking, and do a final inte
 
 ## Acceptance Criteria
 
-- [ ] **Exam timer**: for challenges with `allowedTime !== null`, a countdown timer starts when the challenge loads
-- [ ] Timer display: in the instruction panel meta row, mono 14px/600, `--accent` text on `--accent-tint` bg (`#f6e7df`), padding `4px 11px`, with a pulsing 7px dot (`--accent`, border-radius 50%). Format: `MM:SS`
-- [ ] Timer progress bar: 4px, `--accent` fill on `#f0d9cd` track, below the instruction text, shrinks from 100% to 0% as time elapses
-- [ ] When timer hits 0: auto-trigger a fail with message "Time's up! Reset and try again."
-- [ ] Timer resets on Reset button
-- [ ] Timer pauses/stops on successful Check
-- [ ] **Best time recording**: on exam pass, record elapsed time. If faster than `bestTimes[challengeId]` in progress, update via `useProgress.setBestTime(id, seconds)`
-- [ ] Best time shown in pass toast subline: "N keystrokes · Xs · challenge-id" and in sidebar next to exam challenges
-- [ ] **End-to-end integration polish**:
-  - [ ] Full flow works: landing → click vim card → playground loads first incomplete challenge → solve → check → pass → next → repeat through all groups → exam
-  - [ ] Progressive unlock works: completing all challenges in a group unlocks the next
-  - [ ] Progress persists across page reloads (localStorage)
-  - [ ] Browser refresh on `/vim/basic-navigation/basic-nav-03` loads that specific challenge
-  - [ ] Landing page progress bar reflects actual completion count
-- [ ] All animations play correctly: tgFade on hint/fail/AI/next, tgToast on pass, tgPop on checkmark, vimblink on cursor, tgShimmer on AI loading
-- [ ] No lint errors
-- [ ] **`/ticket-verifier` invoked and approved**
+- [x] **Exam timer**: for challenges with `allowedTime !== null`, a countdown timer starts when the challenge loads
+- [x] Timer display: in the instruction panel meta row, mono 14px/600, `--accent` text on `--accent-tint` bg (`#f6e7df`), padding `4px 11px`, with a pulsing 7px dot (`--accent`, border-radius 50%). Format: `MM:SS`
+- [x] Timer progress bar: 4px, `--accent` fill on `#f0d9cd` track, below the instruction text, shrinks from 100% to 0% as time elapses
+- [x] When timer hits 0: auto-trigger a fail with message "Time's up! Reset and try again."
+- [x] Timer resets on Reset button
+- [x] Timer pauses/stops on successful Check
+- [x] **Best time recording**: on exam pass, record elapsed time. If faster than `bestTimes[challengeId]` in progress, update via `useProgress.setBestTime(id, seconds)`
+- [x] Best time shown in pass toast subline: "N keystrokes · Xs · challenge-id" and in sidebar next to exam challenges
+- [x] **End-to-end integration polish**:
+  - [x] Full flow works: landing → click vim card → playground loads first incomplete challenge → solve → check → pass → next → repeat through all groups → exam
+  - [x] Progressive unlock works: completing all challenges in a group unlocks the next
+  - [x] Progress persists across page reloads (localStorage)
+  - [x] Browser refresh on `/vim/basic-navigation/basic-nav-03` loads that specific challenge
+  - [x] Landing page progress bar reflects actual completion count
+- [x] All animations play correctly: tgFade on hint/fail/AI/next, tgToast on pass, tgPop on checkmark, vimblink on cursor, tgShimmer on AI loading
+- [x] No lint errors
+- [x] **`/ticket-verifier` invoked and approved**
 
 ## Out of Scope
 
@@ -49,7 +49,10 @@ Build exam-specific timer functionality, best-time tracking, and do a final inte
 
 ## Implementation Plan
 
-_To be filled in before starting work._
+All exam timer, best-time recording, and integration features were built incrementally across tickets 006–008. This ticket's scope reduced to:
+
+1. **Lint fix**: Excluded non-source directories (`design/`, `learnings/`, `summaries/`) from ESLint config — they contained generated artifacts with empty catch blocks and unused vars that were false positives for the app.
+2. **Verification pass**: Confirmed all acceptance criteria are met — exam timer countdown, auto-fail at 0, reset behavior, best-time recording, toast/sidebar display, progressive unlock, localStorage persistence, direct URL loading, landing page progress bar, and all animations.
 
 ## Post-Implementation
 
